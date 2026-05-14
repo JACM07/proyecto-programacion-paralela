@@ -1,0 +1,64 @@
+PROYECTO FINAL - PROGRAMACIÓN PARALELA Y CONCURRENTE
+Sistema concurrente de análisis de logs
+
+CONFIGURACIÓN DEL EXPERIMENTO
+Logs generados:               12000
+Hilos consumidores:           4
+Procesos de trabajo:          4
+Carga CPU por evento:         180
+
+======================================================================
+VERSIÓN SECUENCIAL
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          1.5089 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          2.0906 segundos
+
+======================================================================
+VERSIÓN CON PROCESOS
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.8349 segundos
+
+======================================================================
+COMPARACIÓN DE DESEMPEÑO
+======================================================================
+Tiempo secuencial:            1.5089 s
+Tiempo con hilos:             2.0906 s
+Tiempo con procesos:          0.8349 s
+Speedup hilos:                0.7218x
+Speedup procesos:             1.8072x
+Resultado hilos:              no mejora; posible efecto del GIL/costo de sincronización
+Resultado procesos:           mejora respecto a la versión secuencial
