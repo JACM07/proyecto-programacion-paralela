@@ -3,7 +3,7 @@ Sistema concurrente de análisis de logs
 
 CONFIGURACIÓN DEL EXPERIMENTO
 Logs generados:               12000
-Hilos consumidores:           4
+Configuraciones de hilos:     [1, 2, 4, 8]
 Procesos de trabajo:          4
 Carga CPU por evento:         180
 
@@ -20,10 +20,10 @@ Tiempo promedio respuesta:    253.34 ms
 Bytes totales enviados:       56917235
 Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
 Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
-Tiempo de ejecución:          1.5089 segundos
+Tiempo de ejecución:          0.8542 segundos
 
 ======================================================================
-VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR)
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 1 HILO(S)
 ======================================================================
 Total de logs analizados:     12000
 Errores detectados:           1234
@@ -35,7 +35,52 @@ Tiempo promedio respuesta:    253.34 ms
 Bytes totales enviados:       56917235
 Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
 Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
-Tiempo de ejecución:          2.0906 segundos
+Tiempo de ejecución:          0.8611 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 2 HILO(S)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          1.0994 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 4 HILO(S)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.8673 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 8 HILO(S)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.9055 segundos
 
 ======================================================================
 VERSIÓN CON PROCESOS
@@ -50,15 +95,27 @@ Tiempo promedio respuesta:    253.34 ms
 Bytes totales enviados:       56917235
 Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
 Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
-Tiempo de ejecución:          0.8349 segundos
+Tiempo de ejecución:          0.4019 segundos
 
 ======================================================================
 COMPARACIÓN DE DESEMPEÑO
 ======================================================================
-Tiempo secuencial:            1.5089 s
-Tiempo con hilos:             2.0906 s
-Tiempo con procesos:          0.8349 s
-Speedup hilos:                0.7218x
-Speedup procesos:             1.8072x
+Tiempo secuencial:            0.8542 s
+Tiempo con hilos:             0.8673 s
+Tiempo con procesos:          0.4019 s
+Speedup hilos:                0.9849x
+Speedup procesos:             2.1256x
 Resultado hilos:              no mejora; posible efecto del GIL/costo de sincronización
 Resultado procesos:           mejora respecto a la versión secuencial
+
+======================================================================
+TABLA COMPARATIVA DE RESULTADOS
+======================================================================
+Versión        Trabajadores   Tiempo (s)     Speedup        
+------------------------------------------------------------
+Secuencial     1              0.8542         1.0000         
+Hilos          1              0.8611         0.9919         
+Hilos          2              1.0994         0.7770         
+Hilos          4              0.8673         0.9849         
+Hilos          8              0.9055         0.9433         
+Procesos       4              0.4019         2.1256         

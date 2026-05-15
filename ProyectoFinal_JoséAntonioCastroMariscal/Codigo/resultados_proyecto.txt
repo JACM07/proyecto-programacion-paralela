@@ -1,0 +1,121 @@
+PROYECTO FINAL - PROGRAMACIÓN PARALELA Y CONCURRENTE
+Sistema concurrente de análisis de logs
+
+CONFIGURACIÓN DEL EXPERIMENTO
+Logs generados:               12000
+Configuraciones de hilos:     [1, 2, 4, 8]
+Procesos de trabajo:          4
+Carga CPU por evento:         180
+
+======================================================================
+VERSIÓN SECUENCIAL
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.9391 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 1 HILO(S)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.9115 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 2 HILO(S)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.9384 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 4 HILO(S)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          1.2231 segundos
+
+======================================================================
+VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - 8 HILO(S)
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.8965 segundos
+
+======================================================================
+VERSIÓN CON PROCESOS
+======================================================================
+Total de logs analizados:     12000
+Errores detectados:           1234
+Advertencias detectadas:      2165
+Eventos exitosos:             10766
+Eventos sospechosos:          1288
+Eventos con alta latencia:    985
+Tiempo promedio respuesta:    253.34 ms
+Bytes totales enviados:       56917235
+Top 3 endpoints:              [('/search', 1554), ('/logout', 1542), ('/orders', 1515)]
+Peticiones por servidor:      {1: 1529, 2: 1476, 3: 1539, 4: 1491, 5: 1509, 6: 1461, 7: 1500, 8: 1495}
+Tiempo de ejecución:          0.4012 segundos
+
+======================================================================
+COMPARACIÓN DE DESEMPEÑO
+======================================================================
+Tiempo secuencial:            0.9391 s
+Tiempo con hilos:             1.2231 s
+Tiempo con procesos:          0.4012 s
+Speedup hilos:                0.7678x
+Speedup procesos:             2.3407x
+Resultado hilos:              no mejora; posible efecto del GIL/costo de sincronización
+Resultado procesos:           mejora respecto a la versión secuencial
+
+======================================================================
+TABLA COMPARATIVA DE RESULTADOS
+======================================================================
+Versión        Trabajadores   Tiempo (s)     Speedup        
+------------------------------------------------------------
+Secuencial     1              0.9391         1.0000         
+Hilos          1              0.9115         1.0303         
+Hilos          2              0.9384         1.0008         
+Hilos          4              1.2231         0.7678         
+Hilos          8              0.8965         1.0475         
+Procesos       4              0.4012         2.3407         

@@ -49,7 +49,7 @@ from dataclasses import dataclass
 # Estos valores pueden ajustarse para hacer las pruebas más ligeras
 # o más pesadas, dependiendo del equipo donde se ejecute el programa.
 NUM_LOGS = 12000
-THREAD_WORKERS = 4
+THREAD_CONFIGS = [1, 2, 4, 8]
 PROCESS_WORKERS = 4
 QUEUE_MAXSIZE = 1000
 CPU_COST = 180
@@ -279,8 +279,7 @@ def threaded_processing(logs: list[LogEvent], num_workers: int) -> tuple[dict, f
         for log in logs:
             task_queue.put(log)
 
-        # Después de enviar todos los trabajos, manda una señal de fin
-        # para cada consumidor.
+        # Después de enviar todos los trabajos, manda una señal de fin para cada consumidor.
         for _ in range(num_workers):
             task_queue.put(sentinel)
 
@@ -331,9 +330,7 @@ def threaded_processing(logs: list[LogEvent], num_workers: int) -> tuple[dict, f
 # -------------------------------------------------------------------
 # APOYO PARA MULTIPROCESAMIENTO
 # -------------------------------------------------------------------
-# Para multiprocessing, cada proceso trabaja sobre un bloque de datos
-# independiente. Esto es útil en tareas CPU-bound porque evita la
-# limitación del GIL de Python.
+# Para multiprocessing, cada proceso trabaja sobre un bloque de datos independiente. 
 def process_chunk(chunk: list[LogEvent]) -> dict:
     local_metrics = create_empty_metrics()
 
@@ -355,7 +352,7 @@ def split_into_chunks(data: list[LogEvent], chunks: int) -> list[list[LogEvent]]
 # -------------------------------------------------------------------
 # VERSIÓN PARALELA CON PROCESOS
 # -------------------------------------------------------------------
-# Aquí usamos múltiples procesos.
+# Aquí se usan múltiples procesos.
 #
 # Conceptos demostrados:
 # - Paralelismo real en CPU-bound
@@ -389,8 +386,7 @@ def multiprocess_processing(logs: list[LogEvent], num_workers: int) -> tuple[dic
 # -------------------------------------------------------------------
 # IMPRESIÓN DE RESULTADOS
 # -------------------------------------------------------------------
-# Mostramos los resultados de forma clara para que sirvan como evidencia
-# del experimento y de las métricas pedidas.
+# Mostramos los resultados de forma clara para que sirvan como evidencia del experimento y de las métricas pedidas.
 def print_metrics(title: str, metrics: dict, elapsed: float) -> None:
     print("\n" + "=" * 70)
     print(title)
@@ -432,11 +428,63 @@ def print_comparison(sequential_time: float, threaded_time: float, process_time:
         print("Resultado procesos:           no mejora; posible overhead de IPC o tamaño de prueba pequeño")
 
 
+def build_comparative_rows(
+    sequential_time: float,
+    thread_results: list[dict],
+    process_time: float,
+    process_workers: int,
+) -> list[dict]:
+    rows = [
+        {
+            "version": "Secuencial",
+            "workers": 1,
+            "time": sequential_time,
+            "speedup": 1.0,
+        }
+    ]
+
+    for result in thread_results:
+        rows.append(
+            {
+                "version": "Hilos",
+                "workers": result["workers"],
+                "time": result["time"],
+                "speedup": sequential_time / result["time"] if result["time"] > 0 else 0,
+            }
+        )
+
+    rows.append(
+        {
+            "version": "Procesos",
+            "workers": process_workers,
+            "time": process_time,
+            "speedup": sequential_time / process_time if process_time > 0 else 0,
+        }
+    )
+
+    return rows
+
+
+def print_comparative_table(rows: list[dict]) -> None:
+    print("\n" + "=" * 70)
+    print("TABLA COMPARATIVA DE RESULTADOS")
+    print("=" * 70)
+    print(f"{'Versión':<15}{'Trabajadores':<15}{'Tiempo (s)':<15}{'Speedup':<15}")
+    print("-" * 60)
+
+    for row in rows:
+        print(
+            f"{row['version']:<15}"
+            f"{row['workers']:<15}"
+            f"{row['time']:<15.4f}"
+            f"{row['speedup']:<15.4f}"
+        )
+
+
 # -------------------------------------------------------------------
 # EXPORTACIÓN DE RESULTADOS A TXT
 # -------------------------------------------------------------------
-# Estas funciones generan un reporte en texto plano para poder anexarlo
-# fácilmente al proyecto o entregarlo como evidencia.
+# Estas funciones generan un reporte en texto plano.
 def build_metrics_text(title: str, metrics: dict, elapsed: float) -> list[str]:
     return [
         "=" * 70,
@@ -489,10 +537,10 @@ def build_comparison_text(sequential_time: float, threaded_time: float, process_
 def export_results_to_txt(
     sequential_metrics: dict,
     sequential_time: float,
-    threaded_metrics: dict,
-    threaded_time: float,
+    thread_results: list[dict],
     multiprocess_metrics: dict,
     process_time: float,
+    comparative_rows: list[dict],
     output_path: str = "resultados_proyecto.txt",
 ) -> None:
     # Se construye un reporte completo con configuración, resultados
@@ -503,16 +551,48 @@ def export_results_to_txt(
         "",
         "CONFIGURACIÓN DEL EXPERIMENTO",
         f"Logs generados:               {NUM_LOGS}",
-        f"Hilos consumidores:           {THREAD_WORKERS}",
+        f"Configuraciones de hilos:     {THREAD_CONFIGS}",
         f"Procesos de trabajo:          {PROCESS_WORKERS}",
         f"Carga CPU por evento:         {CPU_COST}",
         "",
     ]
 
     lines.extend(build_metrics_text("VERSIÓN SECUENCIAL", sequential_metrics, sequential_time))
-    lines.extend(build_metrics_text("VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR)", threaded_metrics, threaded_time))
+
+    for result in thread_results:
+        lines.extend(
+            build_metrics_text(
+                f"VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - {result['workers']} HILO(S)",
+                result["metrics"],
+                result["time"],
+            )
+        )
+
     lines.extend(build_metrics_text("VERSIÓN CON PROCESOS", multiprocess_metrics, process_time))
-    lines.extend(build_comparison_text(sequential_time, threaded_time, process_time))
+
+    thread_result_4 = next((result for result in thread_results if result["workers"] == 4), None)
+    if thread_result_4 is not None:
+        lines.extend(build_comparison_text(sequential_time, thread_result_4["time"], process_time))
+
+    lines.extend(
+        [
+            "=" * 70,
+            "TABLA COMPARATIVA DE RESULTADOS",
+            "=" * 70,
+            f"{'Versión':<15}{'Trabajadores':<15}{'Tiempo (s)':<15}{'Speedup':<15}",
+            "-" * 60,
+        ]
+    )
+
+    for row in comparative_rows:
+        lines.append(
+            f"{row['version']:<15}"
+            f"{row['workers']:<15}"
+            f"{row['time']:<15.4f}"
+            f"{row['speedup']:<15.4f}"
+        )
+
+    lines.append("")
 
     Path(output_path).write_text("\n".join(lines), encoding="utf-8")
     print(f"\nReporte exportado correctamente a: {output_path}")
@@ -521,14 +601,13 @@ def export_results_to_txt(
 # -------------------------------------------------------------------
 # FUNCIÓN PRINCIPAL
 # -------------------------------------------------------------------
-# Esta función ejecuta todo el experimento del proyecto.
 def main() -> None:
     print("=" * 70)
     print("PROYECTO FINAL - PROGRAMACIÓN PARALELA Y CONCURRENTE")
     print("Sistema concurrente de análisis de logs")
     print("=" * 70)
     print(f"Logs a generar:               {NUM_LOGS}")
-    print(f"Hilos consumidores:           {THREAD_WORKERS}")
+    print(f"Configuraciones de hilos:     {THREAD_CONFIGS}")
     print(f"Procesos de trabajo:          {PROCESS_WORKERS}")
     print(f"Carga CPU por evento:         {CPU_COST}")
     print("\nGenerando logs de prueba...")
@@ -540,33 +619,58 @@ def main() -> None:
     sequential_metrics, sequential_time = sequential_processing(logs)
     print_metrics("VERSIÓN SECUENCIAL", sequential_metrics, sequential_time)
 
-    print("\nEjecutando versión concurrente con hilos...")
-    threaded_metrics, threaded_time = threaded_processing(logs, THREAD_WORKERS)
-    print_metrics("VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR)", threaded_metrics, threaded_time)
+    thread_results = []
+    thread_result_4 = None
+
+    for workers in THREAD_CONFIGS:
+        print(f"\nEjecutando versión concurrente con {workers} hilo(s)...")
+        threaded_metrics, threaded_time = threaded_processing(logs, workers)
+        print_metrics(
+            f"VERSIÓN CON HILOS (PRODUCTOR-CONSUMIDOR) - {workers} HILO(S)",
+            threaded_metrics,
+            threaded_time,
+        )
+
+        result = {
+            "workers": workers,
+            "metrics": threaded_metrics,
+            "time": threaded_time,
+        }
+        thread_results.append(result)
+
+        if workers == 4:
+            thread_result_4 = result
 
     print("\nEjecutando versión paralela con procesos...")
     multiprocess_metrics, process_time = multiprocess_processing(logs, PROCESS_WORKERS)
     print_metrics("VERSIÓN CON PROCESOS", multiprocess_metrics, process_time)
 
-    print_comparison(sequential_time, threaded_time, process_time)
+    if thread_result_4 is not None:
+        print_comparison(sequential_time, thread_result_4["time"], process_time)
 
-    # Exportamos los resultados a un archivo de texto para poder
-    # entregarlos como evidencia o anexarlos al reporte del proyecto.
+    comparative_rows = build_comparative_rows(
+        sequential_time,
+        thread_results,
+        process_time,
+        PROCESS_WORKERS,
+    )
+    print_comparative_table(comparative_rows)
+
+    # Exportamos los resultados a un archivo de texto.
     export_results_to_txt(
         sequential_metrics,
         sequential_time,
-        threaded_metrics,
-        threaded_time,
+        thread_results,
         multiprocess_metrics,
         process_time,
+        comparative_rows,
     )
 
 
 # -------------------------------------------------------------------
 # PUNTO DE ENTRADA
 # -------------------------------------------------------------------
-# Esta condición es obligatoria cuando se usa multiprocessing en Python,
-# especialmente en Windows.
+# Esta condición es obligatoria cuando se usa multiprocessing en Python.
 if __name__ == "__main__":
     main()
 

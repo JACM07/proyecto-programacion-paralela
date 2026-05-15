@@ -1,0 +1,30 @@
+INSTRUCCIONES DE EJECUCIÓN
+
+1. Abrir una terminal en la carpeta del proyecto.
+
+2. Verificar que Python 3 esté instalado.
+   Puedes comprobarlo con el comando:
+   python --version
+
+3. Ejecutar el programa con el siguiente comando:
+   python proyecto.py
+
+4. Esperar a que termine la ejecución.
+   El programa realizará automáticamente:
+   - La versión secuencial
+   - La versión con hilos usando 1, 2, 4 y 8 hilos
+   - La versión con procesos
+   - La impresión de métricas en consola
+   - La generación de la tabla comparativa de resultados
+
+5. Al finalizar, se generará el archivo:
+   resultados_proyecto.txt
+
+6. En ese archivo se guardarán:
+   - Los tiempos de ejecución
+   - Las métricas de cada versión
+   - La comparación de desempeño
+   - La tabla comparativa de resultados
+
+Notas:
+- No es necesario instalar librerías externas, ya que el proyecto usa solo bibliotecas estándar de Python.
